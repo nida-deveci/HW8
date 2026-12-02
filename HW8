@@ -1,0 +1,107 @@
+using System;
+
+namespace PaymentSystem
+{
+    
+    public interface IPayable
+    {
+        decimal Amount { get; }
+        void Pay();
+    }
+
+   
+    public abstract class Payment : IPayable, IComparable<Payment>
+    {
+        
+        public static decimal TotalPaid { get; protected set; }
+
+        public decimal Amount { get; }
+
+        protected Payment(decimal amount)
+        {
+            Amount = amount;
+        }
+
+        public abstract void Pay();
+
+       
+        public int CompareTo(Payment other)
+        {
+            if (other == null)
+            {
+                return 1;
+            }
+
+            return Amount.CompareTo(other.Amount);
+        }
+    }
+
+   
+    public class CreditCard : Payment
+    {
+        public CreditCard(decimal amount) : base(amount)
+        {
+        }
+
+        public override void Pay()
+        {
+            Console.WriteLine($"Paid {Amount} with Credit Card.");
+            TotalPaid += Amount;
+        }
+    }
+
+    public class Cash : Payment
+    {
+        public Cash(decimal amount) : base(amount)
+        {
+        }
+
+        public override void Pay()
+        {
+            Console.WriteLine($"Paid {Amount} in Cash.");
+            TotalPaid += Amount;
+        }
+    }
+
+    public class MobileWallet : Payment
+    {
+        public MobileWallet(decimal amount) : base(amount)
+        {
+        }
+
+        public override void Pay()
+        {
+            Console.WriteLine($"Paid {Amount} with Mobile Wallet.");
+            TotalPaid += Amount;
+        }
+    }
+
+    public class Program
+    {
+        public static void Main(string[] args)
+        {
+           
+            Payment[] payments =
+            {
+                new CreditCard(250.75m),
+                new Cash(40.00m),
+                new MobileWallet(120.50m),
+                new Cash(15.25m),
+                new CreditCard(500.00m)
+            };
+
+            
+            Array.Sort(payments);
+
+            Console.WriteLine("--- Payments (sorted by amount) ---");
+
+            foreach (Payment payment in payments)
+            {
+                payment.Pay();
+            }
+
+            Console.WriteLine("-----------------------------------");
+            Console.WriteLine($"Total Paid: {Payment.TotalPaid}");
+        }
+    }
+}
